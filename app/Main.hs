@@ -11,9 +11,6 @@ main :: IO ()
 main = do
     hSetBuffering stdout LineBuffering
 
-    -- You can use print statements as follows for debugging, they'll be visible when running tests.
-    BC.putStrLn "Logs from your program will appear here"
-
     -- Set the host and port
     let host = "127.0.0.1"
         port = "4221"
