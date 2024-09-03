@@ -4,9 +4,9 @@ module Main (main) where
 
 import Control.Monad (forever)
 import qualified Data.ByteString.Char8 as BC
+import Lib (bindServerSocket, handleConnection)
 import Network.Socket
 import System.IO (BufferMode (..), hSetBuffering, stdout)
-import Lib (bindServerSocket, handleClient)
 
 main :: IO ()
 main = do
@@ -25,7 +25,7 @@ main = do
     forever $ do
         (clientSocket, clientAddr) <- accept serverSocket
         BC.putStrLn $ "Accepted connection from " <> BC.pack (show clientAddr)
-        handleClient clientSocket
+        handleConnection clientSocket
         BC.putStrLn $ "Request handled from " <> BC.pack (show clientAddr)
 
         close clientSocket

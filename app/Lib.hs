@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Lib (bindServerSocket, handleClient) where
+module Lib (bindServerSocket, handleConnection) where
 
 import Network.Socket
 import Network.Socket.ByteString (sendAll)
@@ -36,4 +36,6 @@ handleClient clientSocket = do
             , headers = Map.fromList [("Content-Type", "text/html"), ("Connection", "close")]
             , responseBody = "<html><body>Hello, World!</body></html>"
             }
+handleConnection :: Socket -> IO ()
+handleConnection clientSocket = do
     reply clientSocket response
