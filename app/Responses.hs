@@ -1,9 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Responses (HttpResponse (..), buildHttpResponse) where
+module Responses (HttpResponse (..), buildHttpResponse, createResponse) where
 
-import qualified Data.Map as Map
 import qualified Data.ByteString.Char8 as BC
+import qualified Data.Map as Map
 
 -- Define the HttpResponse data type
 data HttpResponse = HttpResponse
@@ -26,3 +26,14 @@ buildHttpResponse response =
       headerLines = Map.foldrWithKey (\key value acc -> BC.pack (key ++ ": " ++ value ++ "\r\n") <> acc) "" (headers response)
       body = BC.pack $ responseBody response
    in statusLine <> headerLines <> "\r\n" <> body
+
+-- Function to create a basic HTTP response
+createResponse :: Int -> String -> String -> HttpResponse
+createResponse statusCode reasonPhrase body =
+  HttpResponse
+    { protocolVersion = "HTTP/1.1",
+      statusCode = statusCode,
+      reasonPhrase = reasonPhrase,
+      headers = Map.fromList [("Content-Type", "text/plain"), ("Content-Length", show (length body))],
+      responseBody = body
+    }
