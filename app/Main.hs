@@ -6,7 +6,7 @@ import Control.Monad (forever)
 import qualified Data.ByteString.Char8 as BC
 import Network.Socket
 import System.IO (BufferMode (..), hSetBuffering, stdout)
-import Lib (bindServerSocket)
+import Lib (bindServerSocket, handleClient)
 
 main :: IO ()
 main = do
@@ -24,7 +24,8 @@ main = do
     -- Accept connections and handle them forever
     forever $ do
         (clientSocket, clientAddr) <- accept serverSocket
-        BC.putStrLn $ "Accepted connection from " <> BC.pack (show clientAddr) <> "."
-        -- Handle the clientSocket as needed...
+        BC.putStrLn $ "Accepted connection from " <> BC.pack (show clientAddr)
+        handleClient clientSocket
+        BC.putStrLn $ "Request handled from " <> BC.pack (show clientAddr)
 
         close clientSocket

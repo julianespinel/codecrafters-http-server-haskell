@@ -1,9 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Lib (bindServerSocket) where
+module Lib (bindServerSocket, handleClient) where
 
 import Network.Socket
-import qualified Data.ByteString.Char8 as BC
+import Network.Socket.ByteString (sendAll)
+import qualified Data.Map as Map
+import Responses (HttpResponse(..), buildHttpResponse)
 
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
@@ -19,3 +21,19 @@ bindServerSocket host port maxQueuedConnections = do
     bind serverSocket $ addrAddress serverAddr
     listen serverSocket maxQueuedConnections
     return serverSocket
+
+
+reply :: Socket -> HttpResponse -> IO ()
+reply sock response = sendAll sock $ buildHttpResponse response
+
+
+handleClient :: Socket -> IO ()
+handleClient clientSocket = do
+    let response = HttpResponse
+            { protocolVersion = "HTTP/1.1"
+            , statusCode = 200
+            , reasonPhrase = "OK"
+            , headers = Map.fromList [("Content-Type", "text/html"), ("Connection", "close")]
+            , responseBody = "<html><body>Hello, World!</body></html>"
+            }
+    reply clientSocket response
