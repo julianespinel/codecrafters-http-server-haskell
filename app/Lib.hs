@@ -11,16 +11,19 @@ import Responses (HttpResponse (..), buildHttpResponse, createResponse)
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
 bindServerSocket host port maxQueuedConnections = do
-    -- Get address information for the given host and port
-    addrInfo <- getAddrInfo Nothing (Just host) (Just port)
-
-    -- Create a socket
+    addrInfo <- getAddrInfo (Just (defaultHints { addrFlags = [AI_PASSIVE] })) (Just host) (Just port)
     let serverAddr = head addrInfo
     serverSocket <- socket (addrFamily serverAddr) Stream defaultProtocol
 
-    -- Bind the socket to the address
+    -- Set the SO_REUSEADDR option to reuse the address and port
+    setSocketOption serverSocket ReuseAddr 1
+
+    -- Bind the socket to the address and port
     bind serverSocket $ addrAddress serverAddr
+
+    -- Set the socket to listen mode
     listen serverSocket maxQueuedConnections
+
     return serverSocket
 
 reply :: Socket -> HttpResponse -> IO ()
