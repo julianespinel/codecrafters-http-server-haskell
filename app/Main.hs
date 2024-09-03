@@ -15,9 +15,11 @@ main = do
     -- Set the host and port
     let host = "127.0.0.1"
         port = "4221"
+        maxQueuedConnections = 10
 
     -- Bind the server socket using the new function
-    serverSocket <- bindServerSocket host port
+    serverSocket <- bindServerSocket host port maxQueuedConnections
+    BC.putStrLn $ "Listening on " <> BC.pack host <> ":" <> BC.pack port
 
     -- Accept connections and handle them forever
     forever $ do

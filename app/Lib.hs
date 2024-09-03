@@ -6,8 +6,8 @@ import Network.Socket
 import qualified Data.ByteString.Char8 as BC
 
 -- Function to bind the server socket to the specified host and port
-bindServerSocket :: String -> String -> IO Socket
-bindServerSocket host port = do
+bindServerSocket :: String -> String -> Int -> IO Socket
+bindServerSocket host port maxQueuedConnections = do
     -- Get address information for the given host and port
     addrInfo <- getAddrInfo Nothing (Just host) (Just port)
 
@@ -17,7 +17,5 @@ bindServerSocket host port = do
 
     -- Bind the socket to the address
     bind serverSocket $ addrAddress serverAddr
-    listen serverSocket 5
-
-    BC.putStrLn $ "Listening on " <> BC.pack host <> ":" <> BC.pack port
+    listen serverSocket maxQueuedConnections
     return serverSocket
