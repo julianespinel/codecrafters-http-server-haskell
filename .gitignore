@@ -1,3 +1,6 @@
 .stack-work/
 hs-http-server-clone.cabal
 *~
+
+# IntelliJ
+.idea
