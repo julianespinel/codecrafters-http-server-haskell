@@ -39,9 +39,9 @@ handleRequest request = case target request of
 
 handleConnection :: Socket -> IO ()
 handleConnection clientSocket = do
-    rawRequest <- receiveRequest(clientSocket)
-    let response = case parseHttpRequest(rawRequest) of
-            Right request -> handleRequest(request)
+    rawRequest <- receiveRequest clientSocket
+    let response = case parseHttpRequest rawRequest of
+            Right request -> handleRequest request
             Left _ -> createResponse 500 "Internal Server Error" "Malformed request"
 
     reply clientSocket response
