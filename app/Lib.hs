@@ -11,7 +11,7 @@ import Responses (HttpResponse (..), buildHttpResponse, createResponse)
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
 bindServerSocket host port maxQueuedConnections = do
-    addrInfo <- getAddrInfo (Just (defaultHints { addrFlags = [AI_PASSIVE] })) (Just host) (Just port)
+  addrInfo <- getAddrInfo (Just (defaultHints {addrFlags = [AI_PASSIVE]})) (Just host) (Just port)
     let serverAddr = head addrInfo
     serverSocket <- socket (addrFamily serverAddr) Stream defaultProtocol
 

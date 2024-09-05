@@ -2,10 +2,10 @@
 
 module Main (main) where
 
-import Control.Concurrent (forkIO, killThread, myThreadId)
-import Control.Concurrent.MVar (MVar, newMVar, putMVar, takeMVar)
+import Control.Concurrent (forkIO)
+import Control.Concurrent.MVar (newMVar, putMVar, takeMVar)
 import Control.Exception (SomeException (..), catch)
-import Control.Monad (forever, when)
+import Control.Monad (when)
 import qualified Data.ByteString.Char8 as BC
 import Lib (bindServerSocket, handleConnection)
 import Network.Socket
