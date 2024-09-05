@@ -4,9 +4,11 @@ module Lib (bindServerSocket, handleConnection) where
 
 import qualified Data.ByteString.Char8 as BC
 import Data.List (isPrefixOf)
+import qualified Data.Map as Map
 import Network.Socket
 import Network.Socket.ByteString (recv, sendAll)
 import Requests (HttpRequest (..), parseHttpRequest)
+import qualified Requests as Req
 import Responses (HttpResponse (..), buildHttpResponse, createResponse)
 
 -- Function to bind the server socket to the specified host and port
@@ -38,6 +40,7 @@ handleRequest request = case target request of
   "/" -> createResponse 200 "OK" ""
   path
     | "/echo/" `isPrefixOf` path -> echoResponse request
+    | "/user-agent" `isPrefixOf` path -> userAgentResponse request
     | otherwise -> createResponse 404 "Not Found" ""
 
 -- Function to check if the target starts with "/echo/" and return the remainder
@@ -49,11 +52,20 @@ getEchoTarget request =
         then Just (drop (length prefix) targetPath)
         else Nothing
 
+getUserAgent :: HttpRequest -> Maybe String
+getUserAgent request = Map.lookup "User-Agent" (Req.headers request)
+
 echoResponse :: HttpRequest -> HttpResponse
 echoResponse request =
   case getEchoTarget request of
     Just echoText -> createResponse 200 "OK" echoText
     Nothing -> createResponse 404 "Not Found" "No echo target found."
+
+userAgentResponse :: HttpRequest -> HttpResponse
+userAgentResponse request =
+  case getUserAgent request of
+    Just userAgent -> createResponse 200 "OK" userAgent
+    Nothing -> createResponse 404 "Not Found" "No echo user-agent found."
 
 handleConnection :: Socket -> IO ()
 handleConnection clientSocket = do
