@@ -10,7 +10,7 @@ import Network.Socket
 import Network.Socket.ByteString (recv, sendAll)
 import Requests (HttpRequest (..), parseHttpRequest)
 import qualified Requests as Req
-import Responses (HttpResponse (..), buildHttpResponse, createResponse)
+import Responses (HttpResponse (..), buildHttpResponse, createResponse, createFileResponse)
 import System.Directory (findFile)
 
 -- Function to bind the server socket to the specified host and port
@@ -91,7 +91,7 @@ handleFile fileName maybeDir =
       mFilePath <- findFile [dir] fileName
       case mFilePath of
         Nothing -> return $ createResponse 404 "Not Found" "File not found in specified directory."
-        Just filePath -> fmap (createResponse 200 "OK" . BC.unpack) (BS.readFile filePath)
+        Just filePath -> createFileResponse 200 "OK" filePath
 
 handleConnection :: Socket -> Maybe String -> IO ()
 handleConnection clientSocket maybeDir = do

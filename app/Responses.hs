@@ -1,9 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Responses (HttpResponse (..), buildHttpResponse, createResponse) where
+module Responses (HttpResponse (..), buildHttpResponse, createResponse, createFileResponse) where
 
+import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BC
 import qualified Data.Map as Map
+import System.Posix.Files (fileSize, getFileStatus)
 
 -- Define the HttpResponse data type
 data HttpResponse = HttpResponse
@@ -37,3 +39,21 @@ createResponse statusCode reasonPhrase body =
       headers = Map.fromList [("Content-Type", "text/plain"), ("Content-Length", show (length body))],
       responseBody = body
     }
+
+createResponseWithHeaders :: Int -> String -> [(String, String)] -> String -> HttpResponse
+createResponseWithHeaders statusCode reasonPhrase headers body =
+  HttpResponse
+    { protocolVersion = "HTTP/1.1",
+      statusCode = statusCode,
+      reasonPhrase = reasonPhrase,
+      headers = Map.fromList headers,
+      responseBody = body
+    }
+
+createFileResponse :: Int -> String -> FilePath -> IO HttpResponse
+createFileResponse statusCode reasonPhrase filePath = do
+  fileContents <- BS.readFile filePath
+  fileStatus <- getFileStatus filePath
+  let fileLen = fileSize fileStatus -- fileSize returns the size in bytes
+  let headers = [("Content-Type", "application/octet-stream"), ("Content-Length", show fileLen)]
+  return $ createResponseWithHeaders statusCode reasonPhrase headers (BC.unpack fileContents)
