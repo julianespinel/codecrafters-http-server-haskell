@@ -24,6 +24,8 @@ dependencies:
   - base >= 4.7 && < 5
   - bytestring # useful to send bytes over the network
   - containers
+  - directory
+  - filepath
   - network # establish a simple TCP network
   - unix
 

@@ -9,12 +9,27 @@ import Control.Monad (when)
 import qualified Data.ByteString.Char8 as BC
 import Lib (bindServerSocket, handleConnection)
 import Network.Socket
+import System.Environment (getArgs)
 import System.IO (BufferMode (..), hSetBuffering, stdout)
 import System.Posix.Signals (Handler (Catch), installHandler, sigINT, sigTERM)
+
+-- Function to process command-line arguments
+parseArgs :: IO (Maybe String)
+parseArgs = do
+  args <- getArgs
+  case args of
+    ["--directory", dir] -> return (Just dir)
+    _ -> return Nothing
 
 main :: IO ()
 main = do
   hSetBuffering stdout LineBuffering
+
+  -- Parse command-line arguments
+  maybeDir <- parseArgs
+  case maybeDir of
+    Just dir -> BC.putStrLn $ "Directory set to: " <> BC.pack dir
+    Nothing -> BC.putStrLn "No directory provided or invalid arguments."
 
   -- Set the host and port
   let host = "127.0.0.1"
@@ -45,7 +60,7 @@ main = do
           putMVar shutdownFlag False
           (clientSocket, clientAddr) <- accept serverSocket
           BC.putStrLn $ "Accepted connection from " <> BC.pack (show clientAddr)
-          _ <- forkIO $ handleConnection clientSocket
+          _ <- forkIO $ handleConnection clientSocket maybeDir
           acceptLoop
 
   -- Run the accept loop with exception handling
