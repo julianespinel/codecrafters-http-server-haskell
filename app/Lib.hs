@@ -81,7 +81,7 @@ handleFile fileName maybeDir =
       mFilePath <- findFile [dir] fileName
       case mFilePath of
         Nothing -> return $ createResponse 404 "Not Found" "File not found in specified directory."
-        Just filePath -> createFileResponse 200 "OK" filePath
+        Just filePath -> readFileResponse 200 "OK" filePath
 
 handleConnection :: Socket -> Maybe String -> IO ()
 handleConnection clientSocket maybeDir = do

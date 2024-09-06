@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Responses (HttpResponse (..), buildHttpResponse, createResponse, createFileResponse) where
+module Responses (HttpResponse (..), buildHttpResponse, createResponse, readFileResponse) where
 
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BC
@@ -50,8 +50,8 @@ createResponseWithHeaders statusCode reasonPhrase headers body =
       responseBody = body
     }
 
-createFileResponse :: Int -> String -> FilePath -> IO HttpResponse
-createFileResponse statusCode reasonPhrase filePath = do
+readFileResponse :: Int -> String -> FilePath -> IO HttpResponse
+readFileResponse statusCode reasonPhrase filePath = do
   fileContents <- BS.readFile filePath
   fileStatus <- getFileStatus filePath
   let fileLen = fileSize fileStatus -- fileSize returns the size in bytes
