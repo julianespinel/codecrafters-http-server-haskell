@@ -2,6 +2,10 @@
 
 module Lib (bindServerSocket, handleConnection) where
 
+import Control.Monad (guard)
+import Control.Monad.Trans.Class (lift)
+import Control.Monad.Trans.Maybe (MaybeT (..), runMaybeT)
+import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BC
 import Data.List (isPrefixOf)
 import qualified Data.Map as Map
@@ -9,8 +13,9 @@ import Network.Socket
 import Network.Socket.ByteString (recv, sendAll)
 import Requests (HttpRequest (..), parseHttpRequest)
 import qualified Requests as Req
-import Responses (HttpResponse (..), buildHttpResponse, createFileResponse, createResponse)
-import System.Directory (findFile)
+import Responses (HttpResponse (..), buildHttpResponse, createResponse, readFileResponse)
+import System.Directory (doesDirectoryExist, findFile)
+import System.FilePath ((</>))
 
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
@@ -37,13 +42,21 @@ receiveRequest :: Socket -> IO BC.ByteString
 receiveRequest clientSocket = recv clientSocket 4096
 
 handleRequest :: HttpRequest -> Maybe String -> IO HttpResponse
-handleRequest request maybeDir = case target request of
-  "/" -> return $ createResponse 200 "OK" ""
-  path
-    | "/echo/" `isPrefixOf` path -> return $ echoResponse request
-    | "/user-agent" `isPrefixOf` path -> return $ userAgentResponse request
-    | "/files/" `isPrefixOf` path -> fileResponse request maybeDir
-    | otherwise -> return $ createResponse 404 "Not Found" ""
+handleRequest request maybeDir =
+  case method request of
+    "GET" -> case target request of
+      "/" -> return $ createResponse 200 "OK" ""
+      path
+        | "/echo/" `isPrefixOf` path -> return $ echoResponse request
+        | "/user-agent" `isPrefixOf` path -> return $ userAgentResponse request
+        | "/files/" `isPrefixOf` path -> fileResponse request maybeDir
+        | otherwise -> return $ createResponse 404 "Not Found" ""
+    "POST" -> case target request of
+      path
+        | "/files/" `isPrefixOf` path -> createFileResponse request maybeDir
+        | otherwise -> return $ createResponse 404 "Not Found" ""
+    -- If the method is not GET, return 405 Method Not Allowed
+    _ -> return $ createResponse 405 "Method Not Allowed" ""
 
 getUrlAfter :: HttpRequest -> String -> Maybe String
 getUrlAfter request prefix =
@@ -82,6 +95,29 @@ handleFile fileName maybeDir =
       case mFilePath of
         Nothing -> return $ createResponse 404 "Not Found" "File not found in specified directory."
         Just filePath -> readFileResponse 200 "OK" filePath
+
+createFile :: Maybe FilePath -> String -> String -> IO (Either String FilePath)
+createFile Nothing _ _ = return $ Left "Error: No directory specified."
+createFile (Just dir) fileName fileContents = do
+  result <- runMaybeT $ do
+    lift $ guard =<< doesDirectoryExist dir
+    let filePath = dir </> fileName
+    lift $ BS.writeFile filePath (BC.pack fileContents)
+    return filePath
+  return $ case result of
+    Just path -> Right path
+    Nothing -> Left "Error: Directory does not exist."
+
+createFileResponse :: HttpRequest -> Maybe FilePath -> IO HttpResponse
+createFileResponse request maybeDir =
+  case getUrlAfter request "/files/" of
+    Nothing -> return $ createResponse 404 "Not Found" "No file name provided."
+    Just fileName ->
+      createFile maybeDir fileName (requestBody request)
+        >>= either handleError handleSuccess
+  where
+    handleError errMsg = return $ createResponse 400 "Bad Request" errMsg
+    handleSuccess _ = return $ createResponse 201 "Created" ""
 
 handleConnection :: Socket -> Maybe String -> IO ()
 handleConnection clientSocket maybeDir = do
