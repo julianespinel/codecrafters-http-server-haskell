@@ -55,7 +55,6 @@ handleRequest request maybeDir =
       path
         | "/files/" `isPrefixOf` path -> createFileResponse request maybeDir
         | otherwise -> return $ createResponse 404 "Not Found" ""
-    -- If the method is not GET, return 405 Method Not Allowed
     _ -> return $ createResponse 405 "Method Not Allowed" ""
 
 getUrlAfter :: HttpRequest -> String -> Maybe String

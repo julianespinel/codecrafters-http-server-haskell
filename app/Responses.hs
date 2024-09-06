@@ -9,15 +9,10 @@ import System.Posix.Files (fileSize, getFileStatus)
 
 -- Define the HttpResponse data type
 data HttpResponse = HttpResponse
-  { -- The HTTP protocol version (e.g., "HTTP/1.1")
-    protocolVersion :: String,
-    -- The status code (e.g., 200, 404)
+  { protocolVersion :: String,
     statusCode :: Int,
-    -- The reason phrase (e.g., "OK", "Not Found")
     reasonPhrase :: String,
-    -- Headers as a dictionary (key-value pairs)
     headers :: Map.Map String String,
-    -- The body of the response (as a String)
     responseBody :: String
   }
   deriving (Show, Eq)
