@@ -39,9 +39,7 @@ splitByCRLF bs
   | BC.null bs = []
   | otherwise =
       let (first, rest) = BC.breakSubstring "\r\n" bs
-       in first : case BC.stripPrefix "\r\n" rest of
-            Just remaining -> splitByCRLF remaining
-            Nothing -> [rest]
+       in first : maybe [rest] splitByCRLF (BC.stripPrefix "\r\n" rest)
 
 -- Helper function to parse the start-line of the request
 parseStartLine :: BC.ByteString -> (String, String, String)
