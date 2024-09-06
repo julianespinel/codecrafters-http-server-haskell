@@ -6,17 +6,11 @@ import qualified Data.ByteString.Char8 as BC
 import Data.List (foldl')
 import qualified Data.Map as Map
 
--- Define the HttpRequest data type
 data HttpRequest = HttpRequest
-  { -- The HTTP method (e.g., "GET", "POST")
-    method :: String,
-    -- The request target (e.g., "/index.html")
+  { method :: String,
     target :: String,
-    -- The HTTP protocol version (e.g., "HTTP/1.1")
     protocolVersion :: String,
-    -- Headers as a dictionary (key-value pairs)
     headers :: Map.Map String String,
-    -- The body of the request (as a String)
     requestBody :: String
   }
   deriving (Show, Eq)
