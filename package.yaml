@@ -22,11 +22,12 @@ ghc-options:
 
 dependencies:
   - base >= 4.7 && < 5
-  - bytestring # useful to send bytes over the network
+  - bytestring
   - containers
   - directory
   - filepath
-  - network # establish a simple TCP network
+  - network
+  - transformers
   - unix
 
 executables:
