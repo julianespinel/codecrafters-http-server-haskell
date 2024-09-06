@@ -2,7 +2,6 @@
 
 module Lib (bindServerSocket, handleConnection) where
 
-import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BC
 import Data.List (isPrefixOf)
 import qualified Data.Map as Map
@@ -10,7 +9,7 @@ import Network.Socket
 import Network.Socket.ByteString (recv, sendAll)
 import Requests (HttpRequest (..), parseHttpRequest)
 import qualified Requests as Req
-import Responses (HttpResponse (..), buildHttpResponse, createResponse, createFileResponse)
+import Responses (HttpResponse (..), buildHttpResponse, createFileResponse, createResponse)
 import System.Directory (findFile)
 
 -- Function to bind the server socket to the specified host and port
@@ -46,15 +45,6 @@ handleRequest request maybeDir = case target request of
     | "/files/" `isPrefixOf` path -> fileResponse request maybeDir
     | otherwise -> return $ createResponse 404 "Not Found" ""
 
--- Function to check if the target starts with "/echo/" and return the remainder
-getEchoTarget :: HttpRequest -> Maybe String
-getEchoTarget request =
-  let prefix = "/echo/"
-      targetPath = target request
-   in if prefix `isPrefixOf` targetPath
-        then Just (drop (length prefix) targetPath)
-        else Nothing
-
 getUrlAfter :: HttpRequest -> String -> Maybe String
 getUrlAfter request prefix =
   let targetPath = target request
@@ -67,7 +57,7 @@ getUserAgent request = Map.lookup "User-Agent" (Req.headers request)
 
 echoResponse :: HttpRequest -> HttpResponse
 echoResponse request =
-  case getEchoTarget request of
+  case getUrlAfter request "/echo/" of
     Just echoText -> createResponse 200 "OK" echoText
     Nothing -> createResponse 404 "Not Found" "No echo target found."
 
