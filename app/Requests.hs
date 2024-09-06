@@ -29,7 +29,7 @@ parseHttpRequest rawRequest =
             target = tgt,
             protocolVersion = ver,
             headers = hdrs,
-            requestBody = BC.unpack body
+            requestBody = BC.unpack $ BC.strip body
           }
     _ -> Left "Invalid HTTP request: Empty or malformed"
 
@@ -55,7 +55,7 @@ parseHeadersAndBody :: [BC.ByteString] -> (Map.Map String String, BC.ByteString)
 parseHeadersAndBody rawLines =
   let (headerLines, bodyLines) = break BC.null rawLines
       hdrs = foldl' parseHeaderLine Map.empty headerLines
-      body = BC.unlines (drop 1 bodyLines) -- drop 1 to skip the blank line
+      body = cleanBody (drop 1 bodyLines) -- drop 1 to skip the blank line
    in (hdrs, body)
 
 -- Helper function to parse an individual header line
@@ -63,3 +63,10 @@ parseHeaderLine :: Map.Map String String -> BC.ByteString -> Map.Map String Stri
 parseHeaderLine headersMap line =
   case BC.break (== ':') line of
     (key, value) -> Map.insert (BC.unpack $ BC.strip key) (BC.unpack $ BC.strip $ BC.drop 1 value) headersMap
+
+-- Helper function to clean the body by removing the last empty line if present
+cleanBody :: [BC.ByteString] -> BC.ByteString
+cleanBody bodyLines =
+  case reverse bodyLines of
+    (lastLine : rest) | BC.null lastLine -> BC.unlines (reverse rest) -- Remove last line if it's empty
+    _ -> BC.unlines bodyLines -- Otherwise, just join the lines as-is
