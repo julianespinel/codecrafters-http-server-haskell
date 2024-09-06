@@ -18,7 +18,7 @@ data HttpRequest = HttpRequest
 -- Function to parse an HttpRequest from a ByteString
 parseHttpRequest :: BC.ByteString -> Either String HttpRequest
 parseHttpRequest rawRequest =
-  case BC.lines rawRequest of
+  case splitByCRLF rawRequest of
     -- Ensure the request is non-empty and has at least a start-line
     (startLine : rest) -> do
       let (mtd, tgt, ver) = parseStartLine startLine
@@ -32,6 +32,16 @@ parseHttpRequest rawRequest =
             requestBody = BC.unpack body
           }
     _ -> Left "Invalid HTTP request: Empty or malformed"
+
+-- Function to split a ByteString by "\r\n"
+splitByCRLF :: BC.ByteString -> [BC.ByteString]
+splitByCRLF bs
+  | BC.null bs = []
+  | otherwise =
+      let (first, rest) = BC.breakSubstring "\r\n" bs
+       in first : case BC.stripPrefix "\r\n" rest of
+            Just remaining -> splitByCRLF remaining
+            Nothing -> [rest]
 
 -- Helper function to parse the start-line of the request
 parseStartLine :: BC.ByteString -> (String, String, String)
