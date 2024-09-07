@@ -20,7 +20,7 @@ import System.FilePath ((</>))
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
 bindServerSocket host port maxQueuedConnections = do
-  addrInfo <- getAddrInfo (Just (defaultHints {addrFlags = [AI_PASSIVE]})) (Just host) (Just port)
+  addrInfo <- getAddrInfo (Just (defaultHints{addrFlags = [AI_PASSIVE]})) (Just host) (Just port)
   let serverAddr = head addrInfo
   serverSocket <- socket (addrFamily serverAddr) Stream defaultProtocol
 
@@ -114,9 +114,9 @@ createFileResponse request maybeDir =
     Just fileName ->
       createFile maybeDir fileName (requestBody request)
         >>= either handleError handleSuccess
-  where
-    handleError errMsg = return $ createResponse 400 "Bad Request" errMsg
-    handleSuccess _ = return $ createResponse 201 "Created" ""
+ where
+  handleError errMsg = return $ createResponse 400 "Bad Request" errMsg
+  handleSuccess _ = return $ createResponse 201 "Created" ""
 
 handleConnection :: Socket -> Maybe String -> IO ()
 handleConnection clientSocket maybeDir = do

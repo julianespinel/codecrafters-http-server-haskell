@@ -9,11 +9,11 @@ import System.Posix.Files (fileSize, getFileStatus)
 
 -- Define the HttpResponse data type
 data HttpResponse = HttpResponse
-  { protocolVersion :: String,
-    statusCode :: Int,
-    reasonPhrase :: String,
-    headers :: Map.Map String String,
-    responseBody :: String
+  { protocolVersion :: String
+  , statusCode :: Int
+  , reasonPhrase :: String
+  , headers :: Map.Map String String
+  , responseBody :: String
   }
   deriving (Show, Eq)
 
@@ -28,21 +28,21 @@ buildHttpResponse response =
 createResponse :: Int -> String -> String -> HttpResponse
 createResponse statusCode reasonPhrase body =
   HttpResponse
-    { protocolVersion = "HTTP/1.1",
-      statusCode = statusCode,
-      reasonPhrase = reasonPhrase,
-      headers = Map.fromList [("Content-Type", "text/plain"), ("Content-Length", show (length body))],
-      responseBody = body
+    { protocolVersion = "HTTP/1.1"
+    , statusCode = statusCode
+    , reasonPhrase = reasonPhrase
+    , headers = Map.fromList [("Content-Type", "text/plain"), ("Content-Length", show (length body))]
+    , responseBody = body
     }
 
 createResponseWithHeaders :: Int -> String -> [(String, String)] -> String -> HttpResponse
 createResponseWithHeaders statusCode reasonPhrase headers body =
   HttpResponse
-    { protocolVersion = "HTTP/1.1",
-      statusCode = statusCode,
-      reasonPhrase = reasonPhrase,
-      headers = Map.fromList headers,
-      responseBody = body
+    { protocolVersion = "HTTP/1.1"
+    , statusCode = statusCode
+    , reasonPhrase = reasonPhrase
+    , headers = Map.fromList headers
+    , responseBody = body
     }
 
 readFileResponse :: Int -> String -> FilePath -> IO HttpResponse

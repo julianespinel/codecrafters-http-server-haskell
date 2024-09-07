@@ -7,11 +7,11 @@ import Data.List (foldl')
 import qualified Data.Map as Map
 
 data HttpRequest = HttpRequest
-  { method :: String,
-    target :: String,
-    protocolVersion :: String,
-    headers :: Map.Map String String,
-    requestBody :: String
+  { method :: String
+  , target :: String
+  , protocolVersion :: String
+  , headers :: Map.Map String String
+  , requestBody :: String
   }
   deriving (Show, Eq)
 
@@ -25,11 +25,11 @@ parseHttpRequest rawRequest =
           (hdrs, body) = parseHeadersAndBody rest
       return
         HttpRequest
-          { method = mtd,
-            target = tgt,
-            protocolVersion = ver,
-            headers = hdrs,
-            requestBody = BC.unpack $ BC.strip body
+          { method = mtd
+          , target = tgt
+          , protocolVersion = ver
+          , headers = hdrs
+          , requestBody = BC.unpack $ BC.strip body
           }
     _ -> Left "Invalid HTTP request: Empty or malformed"
 
