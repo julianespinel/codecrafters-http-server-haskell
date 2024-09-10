@@ -16,6 +16,8 @@ import qualified Requests as Req
 import Responses (HttpResponse (..), buildHttpResponse, createResponse, readFileResponse)
 import System.Directory (doesDirectoryExist, findFile)
 import System.FilePath ((</>))
+import Preprocessor (preProcess)
+import Postprocessor (postProcess)
 
 -- Function to bind the server socket to the specified host and port
 bindServerSocket :: String -> String -> Int -> IO Socket
@@ -121,8 +123,12 @@ createFileResponse request maybeDir =
 handleConnection :: Socket -> Maybe String -> IO ()
 handleConnection clientSocket maybeDir = do
   rawRequest <- receiveRequest clientSocket
-  response <- case parseHttpRequest rawRequest of
-    Right request -> handleRequest request maybeDir
-    Left _ -> return $ createResponse 500 "Internal Server Error" "Malformed request"
+  let httpRequest = parseHttpRequest rawRequest
+  let request = preProcess httpRequest
 
-  reply clientSocket response
+  response <- case request of
+    Left _ -> return $ createResponse 500 "Internal Server Error" "Malformed request"
+    Right req -> handleRequest req maybeDir
+
+  let finalResponse = postProcess request response
+  reply clientSocket finalResponse
