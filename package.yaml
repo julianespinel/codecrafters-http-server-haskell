@@ -29,6 +29,7 @@ dependencies:
   - network
   - transformers
   - unix
+  - zlib
 
 executables:
   hs-http-server-clone-exe:
