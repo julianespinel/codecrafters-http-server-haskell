@@ -25,3 +25,14 @@ cat /tmp/foo | wc -c
 curl -v --data "12345" -H "Content-Type: application/octet-stream" http://localhost:4221/files/file_123
 
 curl -v --data "orange banana pear apple pear blueberry strawberry grape" -H "Content-Type: application/octet-stream" http://localhost:4221/files/file_fruits
+
+
+## 9. Compression headers
+
+### Start
+
+./your_program.sh
+
+### Test
+
+curl -v -H "Accept-Encoding: gzip" http://localhost:4221/echo/abc
